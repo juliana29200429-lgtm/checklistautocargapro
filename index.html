@@ -211,10 +211,9 @@
         crearItemInit("No se encuentra bajo efectos de alcohol, drogas o medicamentos que afecten la capacidad de conducción.");
         crearItemInit("Cuenta con licencia de conducción vigente y categoría correspondiente.");
         crearItemInit("Porta los elementos de protección personal requeridos.");
-
     </script>
 
-    <!-- 9. EVIDENCIA FOTOGRÁFICA Y REGISTRO (AL FINAL) -->
+    <!-- 9. EVIDENCIA FOTOGRÁFICA Y REGISTRO -->
     <div class="section-title page-break">9. EVIDENCIA FOTOGRÁFICA Y REGISTRO</div>
     
     <div style="margin-top: 15px; page-break-inside: avoid;">
@@ -321,11 +320,11 @@
     <div class="section-title">5. CIERRE DE JORNADA</div>
     <script>
         crearItemFin("Se reportaron daños o novedades a la central.");
-        crearItemFin("Se informed si requiere mantenimiento.");
+        crearItemFin("Se informó si requiere mantenimiento.");
         crearItemFin("Se dejó el vehículo en condiciones seguras para la siguiente jornada.");
     </script>
 
-    <!-- 6. EVIDENCIA FOTOGRÁFICA Y REGISTRO FINAL (AL FINAL) -->
+    <!-- 6. EVIDENCIA FOTOGRÁFICA Y REGISTRO FINAL -->
     <div class="section-title">6. EVIDENCIA FOTOGRÁFICA Y FIRMA</div>
     <div class="grid-2" style="margin-top: 10px; page-break-inside: avoid;">
         <div>
@@ -364,6 +363,9 @@
 </div>
 
 <script>
+    // URL DE GOOGLE APPS SCRIPT
+    const SCRIPT_URL = "TU_URL_DE_GOOGLE_APPS_SCRIPT_AQUI";
+
     function seleccionarTurno(tipo) {
         document.getElementById('menu-inicio').style.display = 'none';
         if (tipo === 'INICIO') {
@@ -394,7 +396,6 @@
         }
     }
 
-    // PREVISUALIZAR IMÁGENES AL SELECCIONARLAS
     function previsualizarImagen(input, previewId) {
         const preview = document.getElementById(previewId);
         if (input.files && input.files[0]) {
@@ -411,10 +412,39 @@
         }
     }
 
+    function enviarAExcel(contenedorId) {
+        if (!SCRIPT_URL || SCRIPT_URL === "TU_URL_DE_GOOGLE_APPS_SCRIPT_AQUI") return;
+
+        let datos = {
+            fecha_registro: new Date().toLocaleString("es-CO"),
+            tipo_checklist: contenedorId
+        };
+
+        const elemento = document.getElementById(contenedorId);
+        
+        // Capturar inputs, selects y textareas
+        elemento.querySelectorAll('input, select, textarea').forEach(elem => {
+            if (elem.id || elem.name) {
+                if (elem.type === 'radio') {
+                    if (elem.checked) datos[elem.name] = elem.value;
+                } else if (elem.type !== 'file') {
+                    datos[elem.id || elem.name] = elem.value;
+                }
+            }
+        });
+
+        // Enviar a Google Sheets vía fetch
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datos)
+        }).catch(err => console.error("Error al guardar en Excel:", err));
+    }
+
     function generarPDF(contenedorId, prefijoNombre) {
         const esInicio = contenedorId === 'form-inicio-turno';
         
-        // Configuración de validaciones por tipo de turno
         const campos = esInicio ? [
             { id: 'init_fecha', nombre: 'Fecha' },
             { id: 'init_hora', nombre: 'Hora' },
@@ -470,11 +500,13 @@
             return;
         }
 
+        // Envía datos a Google Sheets
+        enviarAExcel(contenedorId);
+
         const elemento = document.getElementById(contenedorId);
         const btnDescargar = esInicio ? document.getElementById('btn-descargar-init') : document.getElementById('btn-descargar-fin');
         const btnBack = elemento.querySelector('.btn-back');
         
-        // Ocultar elementos interactivos durante la exportación a PDF
         if (btnDescargar) btnDescargar.style.display = 'none';
         if (btnBack) btnBack.style.display = 'none';
 
