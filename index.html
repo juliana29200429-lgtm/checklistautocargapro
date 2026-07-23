@@ -116,11 +116,11 @@
 
     <script>
         let initItemCounter = 0;
-        function crearItemInit(texto) {
+        function crearItemInit(texto, numSeccion) {
             initItemCounter++;
             const id = 'init_item_' + initItemCounter;
             document.write(`
-                <div class="chk-row">
+                <div class="chk-row" data-sec="${numSeccion}">
                     <div class="chk-header">
                         <span class="chk-text">${texto}</span>
                         <div class="chk-options">
@@ -140,77 +140,77 @@
     <!-- 1. INSPECCIÓN GENERAL -->
     <div class="section-title">1. INSPECCIÓN GENERAL DEL VEHÍCULO</div>
     <script>
-        crearItemInit("Estado general de la carrocería y estructura.");
-        crearItemInit("No presenta daños visibles que afecten la operación.");
-        crearItemInit("Vidrios, espejos y parabrisas en buen estado.");
-        crearItemInit("Puertas y compartimientos cierran correctamente.");
-        crearItemInit("Sin fugas de aceite, combustible, refrigerante o líquidos.");
-        crearItemInit("Sin elementos sueltos con riesgo de desprendimiento.");
+        crearItemInit("Estado general de la carrocería y estructura.", 1);
+        crearItemInit("No presenta daños visibles que afecten la operación.", 1);
+        crearItemInit("Vidrios, espejos y parabrisas en buen estado.", 1);
+        crearItemInit("Puertas y compartimientos cierran correctamente.", 1);
+        crearItemInit("Sin fugas de aceite, combustible, refrigerante o líquidos.", 1);
+        crearItemInit("Sin elementos sueltos con riesgo de desprendimiento.", 1);
     </script>
 
     <!-- 2. NIVELES Y MECÁNICA -->
     <div class="section-title">2. NIVELES Y SISTEMAS MECÁNICOS</div>
     <script>
-        crearItemInit("Nivel de aceite de motor.");
-        crearItemInit("Nivel de refrigerante.");
-        crearItemInit("Nivel de líquido de frenos / dirección (si aplica).");
-        crearItemInit("Nivel de combustible.");
-        crearItemInit("Estado visible de correas y mangueras.");
+        crearItemInit("Nivel de aceite de motor.", 2);
+        crearItemInit("Nivel de refrigerante.", 2);
+        crearItemInit("Nivel de líquido de frenos / dirección (si aplica).", 2);
+        crearItemInit("Nivel de combustible.", 2);
+        crearItemInit("Estado visible de correas y mangueras.", 2);
     </script>
 
     <!-- 3. LLANTAS -->
     <div class="section-title">3. LLANTAS Y RUEDAS</div>
     <script>
-        crearItemInit("Presión de llantas dentro del rango recomendado.");
-        crearItemInit("Banda de rodamiento sin cortes, deformaciones o abultamientos.");
-        crearItemInit("Tuercas y elementos de fijación seguros.");
-        crearItemInit("Llanta de repuesto lista para uso (si aplica).");
+        crearItemInit("Presión de llantas dentro del rango recomendado.", 3);
+        crearItemInit("Banda de rodamiento sin cortes, deformaciones o abultamientos.", 3);
+        crearItemInit("Tuercas y elementos de fijación seguros.", 3);
+        crearItemInit("Llanta de repuesto lista para uso (si aplica).", 3);
     </script>
 
     <!-- 4. SISTEMA ELÉCTRICO -->
     <div class="section-title page-break">4. SISTEMA ELÉCTRICO E ILUMINACIÓN</div>
     <script>
-        crearItemInit("Luces delanteras, traseras, freno y reversa operativas.");
-        crearItemInit("Direccionales y Luces de emergencia.");
-        crearItemInit("Balizas / luces luminosas de advertencia.");
-        crearItemInit("Pito/bocina y tablero sin alertas o testigos activos.");
+        crearItemInit("Luces delanteras, traseras, freno y reversa operativas.", 4);
+        crearItemInit("Direccionales y Luces de emergencia.", 4);
+        crearItemInit("Balizas / luces luminosas de advertencia.", 4);
+        crearItemInit("Pito/bocina y tablero sin alertas o testigos activos.", 4);
     </script>
 
     <!-- 5. SEGURIDAD -->
     <div class="section-title">5. EQUIPOS Y ELEMENTOS DE SEGURIDAD</div>
     <script>
-        crearItemInit("Extintor vigente y con presión adecuada.");
-        crearItemInit("Botiquín, conos y banderolas completas.");
-        crearItemInit("Chaleco reflectivo, casco, guantes y linterna.");
-        crearItemInit("Herramientas básicas y equipo de carretera regulatorio.");
+        crearItemInit("Extintor vigente y con presión adecuada.", 5);
+        crearItemInit("Botiquín, conos y banderolas completas.", 5);
+        crearItemInit("Chaleco reflectivo, casco, guantes y linterna.", 5);
+        crearItemInit("Herramientas básicas y equipo de carretera regulatorio.", 5);
     </script>
 
     <!-- 6. GRÚA -->
     <div class="section-title">6. EQUIPO ESPECÍFICO DE LA GRÚA</div>
     <script>
-        crearItemInit("Cable, cadenas, eslingas, ganchos y grilletes OK.");
-        crearItemInit("Wincher, planchón, rampas y sistemas de arrastre operativos.");
-        crearItemInit("Pasadores, seguros, anclajes e hidráulico sin fugas.");
+        crearItemInit("Cable, cadenas, eslingas, ganchos y grilletes OK.", 6);
+        crearItemInit("Wincher, planchón, rampas y sistemas de arrastre operativos.", 6);
+        crearItemInit("Pasadores, seguros, anclajes e hidráulico sin fugas.", 6);
     </script>
 
     <!-- 7. PRUEBAS DE ENCENDIDO -->
     <div class="section-title">7. PRUEBAS DE ENCENDIDO</div>
     <script>
-        crearItemInit("Encendido normal sin ruidos anormales ni fugas.");
-        crearItemInit("Presión de aceite, temperatura, frenos y dirección OK.");
-        crearItemInit("Temperatura del motor dentro de parámetros normales OK.");
-        crearItemInit("No existen alarmas o testigos de falla que impidan la operación OK.");
-        crearItemInit("No se observan fugas después del encendido OK.");
+        crearItemInit("Encendido normal sin ruidos anormales ni fugas.", 7);
+        crearItemInit("Presión de aceite, temperatura, frenos y dirección OK.", 7);
+        crearItemInit("Temperatura del motor dentro de parámetros normales OK.", 7);
+        crearItemInit("No existen alarmas o testigos de falla que impidan la operación OK.", 7);
+        crearItemInit("No se observan fugas después del encendido OK.", 7);
     </script>
 
     <!-- 8. CONDICIÓN DEL OPERADOR -->
     <div class="section-title">8. CONDICIÓN DEL OPERADOR</div>
     <script>
-        crearItemInit("Se encuentra en condiciones físicas y mentales adecuadas para operar.");
-        crearItemInit("Ha descansado adecuadamente.");
-        crearItemInit("No se encuentra bajo efectos de alcohol, drogas o medicamentos que afecten la capacidad de conducción.");
-        crearItemInit("Cuenta con licencia de conducción vigente y categoría correspondiente.");
-        crearItemInit("Porta los elementos de protección personal requeridos.");
+        crearItemInit("Se encuentra en condiciones físicas y mentales adecuadas para operar.", 8);
+        crearItemInit("Ha descansado adecuadamente.", 8);
+        crearItemInit("No se encuentra bajo efectos de alcohol, drogas o medicamentos que afecten la capacidad de conducción.", 8);
+        crearItemInit("Cuenta con licencia de conducción vigente y categoría correspondiente.", 8);
+        crearItemInit("Porta los elementos de protección personal requeridos.", 8);
     </script>
 
     <!-- 9. EVIDENCIA FOTOGRÁFICA Y REGISTRO -->
@@ -257,11 +257,11 @@
 
     <script>
         let finItemCounter = 0;
-        function crearItemFin(texto) {
+        function crearItemFin(texto, numSeccion) {
             finItemCounter++;
             const id = 'fin_item_' + finItemCounter;
             document.write(`
-                <div class="chk-row">
+                <div class="chk-row" data-sec="${numSeccion}">
                     <div class="chk-header">
                         <span class="chk-text">${texto}</span>
                         <div class="chk-options">
@@ -281,47 +281,47 @@
     <!-- 1. FINALIZACIÓN DE LA OPERACIÓN -->
     <div class="section-title">1. FINALIZACIÓN DE LA OPERACIÓN</div>
     <script>
-        crearItemFin("Último servicio finalizado y reportado a la central.");
-        crearItemFin("Se enviaron las fotografías y datos de los servicios realizados.");
-        crearItemFin("No quedan servicios o novedades pendientes de informar.");
+        crearItemFin("Último servicio finalizado y reportado a la central.", 1);
+        crearItemFin("Se enviaron las fotografías y datos de los servicios realizados.", 1);
+        crearItemFin("No quedan servicios o novedades pendientes de informar.", 1);
     </script>
 
     <!-- 2. INSPECCIÓN RÁPIDA DEL VEHÍCULO -->
     <div class="section-title">2. INSPECCIÓN RÁPIDA DEL VEHÍCULO</div>
     <script>
-        crearItemFin("No se observan fugas de aceite, combustible, refrigerante o hidráulico.");
-        crearItemFin("Llantas en condición visual segura, sin daños evidentes.");
-        crearItemFin("Luces y direccionales sin daños visibles.");
-        crearItemFin("No se detectan ruidos o fallas anormales durante la jornada.");
-        crearItemFin("Carrocería, plataforma o sistema de carga sin novedades visibles.");
-        crearItemFin("Herramientas y equipos de seguridad completos y en su lugar.");
+        crearItemFin("No se observan fugas de aceite, combustible, refrigerante o hidráulico.", 2);
+        crearItemFin("Llantas en condición visual segura, sin daños evidentes.", 2);
+        crearItemFin("Luces y direccionales sin daños visibles.", 2);
+        crearItemFin("No se detectan ruidos o fallas anormales durante la jornada.", 2);
+        crearItemFin("Carrocería, plataforma o sistema de carga sin novedades visibles.", 2);
+        crearItemFin("Herramientas y equipos de seguridad completos y en su lugar.", 2);
     </script>
 
     <!-- 3. EQUIPO Y CARGA -->
     <div class="section-title">3. EQUIPO Y CARGA</div>
     <script>
-        crearItemFin("Plataforma/planchón, grúa o elementos móviles asegurados.");
-        crearItemFin("Ganchos, cadenas, eslingas y herramientas correctamente guardados.");
-        crearItemFin("No quedan objetos sueltos que puedan caer o desplazarse.");
+        crearItemFin("Plataforma/planchón, grúa o elementos móviles asegurados.", 3);
+        crearItemFin("Ganchos, cadenas, eslingas y herramientas correctamente guardados.", 3);
+        crearItemFin("No quedan objetos sueltos que puedan caer o desplazarse.", 3);
     </script>
 
     <!-- 4. PARQUEO SEGURO -->
     <div class="section-title page-break">4. PARQUEO SEGURO</div>
     <script>
-        crearItemFin("Vehículo parqueado en lugar autorizado y seguro.");
-        crearItemFin("Freno de estacionamiento aplicado.");
-        crearItemFin("Motor apagado y llaves retiradas.");
-        crearItemFin("Vehículo asegurado contra movimiento involuntario.");
-        crearItemFin("No obstruye vías, accesos ni salidas de emergencia.");
-        crearItemFin("Puertas y compartimientos cerrados.");
+        crearItemFin("Vehículo parqueado en lugar autorizado y seguro.", 4);
+        crearItemFin("Freno de estacionamiento aplicado.", 4);
+        crearItemFin("Motor apagado y llaves retiradas.", 4);
+        crearItemFin("Vehículo asegurado contra movimiento involuntario.", 4);
+        crearItemFin("No obstruye vías, accesos ni salidas de emergencia.", 4);
+        crearItemFin("Puertas y compartimientos cerrados.", 4);
     </script>
 
     <!-- 5. CIERRE DE JORNADA -->
     <div class="section-title">5. CIERRE DE JORNADA</div>
     <script>
-        crearItemFin("Se reportaron daños o novedades a la central.");
-        crearItemFin("Se informó si requiere mantenimiento.");
-        crearItemFin("Se dejó el vehículo en condiciones seguras para la siguiente jornada.");
+        crearItemFin("Se reportaron daños o novedades a la central.", 5);
+        crearItemFin("Se informó si requiere mantenimiento.", 5);
+        crearItemFin("Se dejó el vehículo en condiciones seguras para la siguiente jornada.", 5);
     </script>
 
     <!-- 6. EVIDENCIA FOTOGRÁFICA Y REGISTRO FINAL -->
@@ -363,8 +363,7 @@
 </div>
 
 <script>
-    // URL DE GOOGLE APPS SCRIPT
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbzJ4Y41nHZcB_iRfXlLCYfIkly_iolGy2rYlh7Zu3XsWx1fLIcIwgmdSGY-G7Z7M8/exec";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsLcfG1fenGQ_P9_Hzg106EpqyWVblwSyHWU8hd7UTpm7GF-jLdM44N95Nw7rHYy16/exec";
 
     function seleccionarTurno(tipo) {
         document.getElementById('menu-inicio').style.display = 'none';
@@ -412,34 +411,66 @@
         }
     }
 
-    function enviarAExcel(contenedorId) {
-        if (!SCRIPT_URL || SCRIPT_URL === "TU_URL_DE_GOOGLE_APPS_SCRIPT_AQUI") return;
+    // EXTRAE DATOS DE LAS SECCIONES DE CHEQUEO
+    function capturarDatosChecklist(contenedorId) {
+        const contenedor = document.getElementById(contenedorId);
+        const filas = contenedor.querySelectorAll('.chk-row');
+        const seccionesMap = {};
 
-        let datos = {
-            fecha_registro: new Date().toLocaleString("es-CO"),
-            tipo_checklist: contenedorId
-        };
-
-        const elemento = document.getElementById(contenedorId);
-        
-        // Capturar inputs, selects y textareas
-        elemento.querySelectorAll('input, select, textarea').forEach(elem => {
-            if (elem.id || elem.name) {
-                if (elem.type === 'radio') {
-                    if (elem.checked) datos[elem.name] = elem.value;
-                } else if (elem.type !== 'file') {
-                    datos[elem.id || elem.name] = elem.value;
-                }
+        filas.forEach(fila => {
+            const numSec = fila.getAttribute('data-sec');
+            if (!seccionesMap['seccion' + numSec]) {
+                seccionesMap['seccion' + numSec] = [];
             }
+            const textoItem = fila.querySelector('.chk-text').innerText.trim();
+            const radioSel = fila.querySelector('input[type="radio"]:checked');
+            const estado = radioSel ? radioSel.value : 'OK';
+            
+            // Obtener texto si está marcado como MAL
+            let detalle = textoItem;
+            const obsInput = fila.querySelector('.obs-input input');
+            if (obsInput && obsInput.value.trim() !== '') {
+                detalle += ' (' + obsInput.value.trim() + ')';
+            }
+
+            seccionesMap['seccion' + numSec].push({
+                item: detalle,
+                estado: estado
+            });
         });
 
-        // Enviar a Google Sheets vía fetch
-        fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos)
-        }).catch(err => console.error("Error al guardar en Excel:", err));
+        return seccionesMap;
+    }
+
+    // ENVÍA LOS DATOS A GOOGLE SHEETS
+    function enviarAGoogleSheets(contenedorId) {
+        const esInicio = contenedorId === 'form-inicio-turno';
+        const secciones = capturarDatosChecklist(contenedorId);
+
+        let payload = {};
+
+        if (esInicio) {
+            payload = {
+                placa: document.getElementById('init_placa').value.toUpperCase().trim(),
+                kilometraje: document.getElementById('init_km').value.trim(),
+                conductor: document.getElementById('init_operador').value.trim(),
+                ...secciones
+            };
+        } else {
+            payload = {
+                placa: document.getElementById('fin_placa').value.toUpperCase().trim(),
+                kilometraje: document.getElementById('fin_km').value.trim(),
+                conductor: document.getElementById('fin_conductor').value.trim(),
+                ...secciones
+            };
+        }
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).catch(err => console.error("Error al enviar a Google Sheets:", err));
     }
 
     function generarPDF(contenedorId, prefijoNombre) {
@@ -500,8 +531,8 @@
             return;
         }
 
-        // Envía datos a Google Sheets
-        enviarAExcel(contenedorId);
+        // ENVIAR AUTOMÁTICAMENTE A EXCEL (GOOGLE SHEETS)
+        enviarAGoogleSheets(contenedorId);
 
         const elemento = document.getElementById(contenedorId);
         const btnDescargar = esInicio ? document.getElementById('btn-descargar-init') : document.getElementById('btn-descargar-fin');
