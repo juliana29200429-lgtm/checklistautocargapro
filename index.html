@@ -1,576 +1,1454 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checklist - AutoCarga Pro</title>
-    <!-- Librería para generar PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 10px; }
-        .container { max-width: 800px; background: #fff; padding: 20px; margin: 0 auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        
-        /* PANTALLA DE SELECCIÓN DE TURNO */
-        .selector-box { text-align: center; padding: 20px 10px; }
-        .selector-title { color: #9b2c2c; margin-bottom: 25px; font-size: 20px; text-transform: uppercase; }
-        .grid-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .card-option { 
-            background: #fff; 
-            border: 2px solid #9b2c2c; 
-            border-radius: 8px; 
-            padding: 25px 15px; 
-            cursor: pointer; 
-            transition: all 0.2s ease;
-        }
-        .card-option:hover { background: #9b2c2c; color: white; transform: translateY(-3px); }
-        .card-option:hover h3, .card-option:hover p { color: white; }
-        .card-option h3 { margin: 0 0 8px 0; color: #9b2c2c; font-size: 16px; text-transform: uppercase; }
-        .card-option p { margin: 0; font-size: 12px; color: #4a5568; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Inventario Diario de Grúa | AUTOCARGA PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #fff5f5;
+      --bg-card: #ffffff;
+      --pastel-red-50: #fff0f0;
+      --pastel-red-100: #ffe3e3;
+      --pastel-red-200: #ffc9c9;
+      --pastel-red-300: #ffa8a8;
+      --pastel-red-400: #ff8787;
+      --accent-rose: #e05a65;
+      --accent-rose-dark: #c94450;
+      --text-main: #3d2428;
+      --text-muted: #7d585e;
+      --border-soft: #f8d4d7;
+      --ok-bg: #e6f7ee;
+      --ok-border: #8ad3ae;
+      --ok-text: #1b6b43;
+      --mal-bg: #ffe5e8;
+      --mal-border: #f28b96;
+      --mal-text: #a61e2b;
+      --shadow-card: 0 10px 26px rgba(224, 90, 101, 0.08);
+    }
 
-        /* HEADER DEL FORMULARIO */
-        .header { background: #9b2c2c; color: white; padding: 12px; border-radius: 6px; text-align: center; position: relative; }
-        .header h2 { margin: 0; font-size: 16px; text-transform: uppercase; }
-        .header p { margin: 3px 0 0 0; font-size: 12px; color: #fed7d7; }
-        .btn-back { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,0.2); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; }
-        .btn-back:hover { background: rgba(255,255,255,0.4); }
-        
-        .section-title { background: #c53030; color: white; padding: 6px 10px; font-weight: bold; margin-top: 15px; border-radius: 4px; font-size: 13px; page-break-after: avoid; }
-        
-        /* SALTO DE PÁGINA FORZADO */
-        .page-break { page-break-before: always; margin-top: 0 !important; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-        
-        label { font-size: 12px; font-weight: bold; color: #9b2c2c; display: block; margin-bottom: 2px; }
-        
-        input[type="text"], input[type="date"], input[type="time"], input[type="file"], select, textarea { width: 100%; padding: 6px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 12px; transition: border-color 0.2s; font-family: inherit; background: #fff; }
-        
-        /* ESTILO PARA PREVISUALIZACIÓN DE IMÁGENES */
-        .img-preview { max-width: 100%; max-height: 220px; margin-top: 8px; border-radius: 6px; border: 1px solid #cbd5e0; display: none; object-fit: contain; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 201, 201, 0.35) 0%, transparent 32%),
+        radial-gradient(circle at 88% 85%, rgba(255, 227, 227, 0.45) 0%, transparent 38%);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 110px;
+    }
 
-        /* ESTILO PARA CAMPOS FALTANTES */
-        .input-error { border: 2px solid #e53e3e !important; background-color: #fff5f5 !important; }
+    /* ENCABEZADO */
+    .hero-header {
+      background: linear-gradient(135deg, #ffd6da 0%, #ffb8bf 52%, #ffa4ae 100%);
+      border-bottom: 3px solid #f5949e;
+      padding: 22px 16px 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(224, 90, 101, 0.14);
+    }
 
-        /* FILAS DEL CHECKLIST */
-        .chk-row { padding: 8px 0; border-bottom: 1px solid #edf2f7; page-break-inside: avoid; }
-        .chk-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; }
-        .chk-text { flex: 1; padding-right: 10px; }
-        .chk-options { display: flex; gap: 8px; }
-        .chk-options label { font-size: 11px; font-weight: bold; cursor: pointer; margin: 0; color: #2d3748; }
-        .chk-options input { margin-right: 2px; accent-color: #c53030; }
-        
-        /* CAMPO DE OBSERVACIÓN */
-        .obs-input { display: none; margin-top: 6px; }
-        .obs-input input { border: 1px solid #e53e3e; background-color: #fff5f5; color: #9b2c2c; font-weight: 500; }
-        
-        .btn-submit { background: #c53030; color: white; border: none; padding: 12px 20px; font-size: 15px; font-weight: bold; width: 100%; border-radius: 6px; margin-top: 20px; cursor: pointer; }
-        .btn-submit:hover { background: #9b2c2c; }
-        
-        .danger-box { background: #fff5f5; border-left: 4px solid #e53e3e; padding: 8px; margin-top: 15px; font-size: 11px; color: #c53030; page-break-inside: avoid; }
-        
-        @media (max-width: 600px) { 
-            .grid-2, .grid-options { grid-template-columns: 1fr; }
-            .chk-header { flex-direction: column; align-items: flex-start; gap: 5px; }
-        }
-    </style>
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #ffffff,
+        #ffffff 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      pointer-events: none;
+    }
+
+    .hero-content {
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-rose-dark);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      border: 1px solid #f8b8bf;
+    }
+
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #4a1c22;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      font-size: 0.88rem;
+      color: #6b3038;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .tow-icon-box {
+      width: 74px;
+      height: 74px;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 20px;
+      border: 2px solid #f7a8b0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(180, 50, 65, 0.14);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 18px 14px 0;
+    }
+
+    /* BARRA DE PROGRESO */
+    .progress-sticky {
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(224, 90, 101, 0.1);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .progress-stats {
+      display: flex;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .stat-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .stat-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .stat-mal {
+      background: var(--mal-bg);
+      color: var(--mal-text);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--pastel-red-100);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff8787, #e05a65);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* TARJETAS */
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px dashed var(--pastel-red-200);
+    }
+
+    .section-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--pastel-red-100);
+      color: var(--accent-rose-dark);
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--pastel-red-300);
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #4f1f26;
+      letter-spacing: 0.01em;
+    }
+
+    /* FORMULARIO DE DATOS INICIALES */
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--pastel-red-200);
+      background: var(--pastel-red-50);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(224, 90, 101, 0.14);
+    }
+
+    .field-input.uppercase {
+      text-transform: uppercase;
+    }
+
+    /* BOTÓN MARCAR TODO OK POR SECCIÓN */
+    .section-actions {
+      margin-left: auto;
+    }
+
+    .btn-all-ok {
+      background: var(--pastel-red-50);
+      border: 1px solid var(--pastel-red-300);
+      color: var(--accent-rose-dark);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-all-ok:hover {
+      background: var(--pastel-red-100);
+    }
+
+    /* ITEMS DE CHECKLIST */
+    .check-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: #fffafa;
+      border: 1.5px solid #fce4e6;
+      margin-bottom: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .check-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .check-item.state-ok {
+      border-color: #b7e4cd;
+      background: #f6fcf9;
+    }
+
+    .check-item.state-mal {
+      border-color: #f5a3ac;
+      background: #fff5f6;
+    }
+
+    .check-item.missing-highlight {
+      border-color: #e03131 !important;
+      box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.18);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .check-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .check-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .check-label {
+      font-size: 0.91rem;
+      font-weight: 600;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      min-width: 176px;
+    }
+
+    .btn-choice {
+      border: 1.5px solid var(--pastel-red-200);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-choice.ok.active {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      box-shadow: 0 3px 10px rgba(27, 107, 67, 0.14);
+    }
+
+    .btn-choice.mal.active {
+      background: var(--mal-bg);
+      border-color: var(--mal-border);
+      color: var(--mal-text);
+      box-shadow: 0 3px 10px rgba(166, 30, 43, 0.14);
+    }
+
+    /* CUADRO DESPLEGABLE DE NOVEDAD CUANDO SE MARCA MAL */
+    .mal-detail-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: #ffeef0;
+      border: 1.5px dashed #f28b96;
+      border-radius: 12px;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .mal-detail-box.visible {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .mal-detail-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--mal-text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .mal-detail-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #f28b96;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      resize: vertical;
+      min-height: 54px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mal-detail-input:focus {
+      outline: none;
+      border-color: var(--mal-text);
+      box-shadow: 0 0 0 3px rgba(166, 30, 43, 0.12);
+    }
+
+    /* BLOQUE ESPECIAL DE CANTIDADES EN SECCIÓN 6 */
+    .equipment-box {
+      background: var(--pastel-red-50);
+      border: 1.5px solid var(--pastel-red-200);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .equipment-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #592028;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .qty-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .qty-item {
+      background: #ffffff;
+      border: 1.5px solid var(--pastel-red-200);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .qty-item label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .qty-item input {
+      width: 100%;
+      border: 1px solid var(--pastel-red-200);
+      background: var(--pastel-red-50);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .qty-item input:focus {
+      outline: none;
+      border-color: var(--accent-rose);
+      background: #fff;
+    }
+
+    textarea.field-input {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* BARRA INFERIOR FIJA DE DESCARGA */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--border-soft);
+      padding: 12px 16px;
+      z-index: 50;
+      box-shadow: 0 -6px 22px rgba(224, 90, 101, 0.1);
+    }
+
+    .bottom-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-reset {
+      background: var(--pastel-red-100);
+      color: var(--accent-rose-dark);
+      border: 1.5px solid var(--pastel-red-300);
+      border-radius: 14px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-download {
+      flex: 1;
+      background: linear-gradient(135deg, #f06571 0%, #d94350 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(217, 67, 80, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-download:active {
+      transform: scale(0.98);
+    }
+
+    /* MODAL DE PREVISUALIZACIÓN DE IMAGEN */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 18, 22, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--pastel-red-300);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-header {
+      background: var(--pastel-red-100);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--pastel-red-200);
+    }
+
+    .modal-header h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #4f1f26;
+    }
+
+    .modal-close {
+      background: #ffffff;
+      border: 1px solid var(--pastel-red-300);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 800;
+      color: var(--accent-rose-dark);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      background: #fff8f8;
+      text-align: center;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--pastel-red-200);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .modal-tip {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid var(--pastel-red-200);
+      display: flex;
+      gap: 10px;
+    }
+  </style>
 </head>
 <body>
 
-<!-- PANTALLA PRINCIPAL: SELECCIÓN DE TURNO -->
-<div class="container" id="menu-inicio">
-    <div class="selector-box">
-        <h2 class="selector-title">AUTOCARGA PRO - CONTROL DE OPERACIÓN</h2>
-        <p style="font-size: 13px; color: #718096; margin-bottom: 20px;">Seleccione el tipo de registro que desea realizar:</p>
-        
-        <div class="grid-options">
-            <div class="card-option" onclick="seleccionarTurno('INICIO')">
-                <h3>Checklist Iniciando Turno</h3>
-                <p>Inspección preoperacional completa antes de iniciar operación.</p>
-            </div>
-            <div class="card-option" onclick="seleccionarTurno('FIN')">
-                <h3>Checklist Finalizando Turno</h3>
-                <p>Cierre de jornada, parqueo seguro y entrega de vehículo.</p>
-            </div>
+  <!-- ENCABEZADO -->
+  <header class="hero-header">
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div>
+        <div class="brand-badge">
+          <span>⚙️ Asistencia & Rescate Vehicular</span>
         </div>
+        <h1 class="hero-title">AUTOCARGA PRO</h1>
+        <p class="hero-subtitle">Inventario Preoperacional Diario de Grúa</p>
+      </div>
+      <div class="tow-icon-box" aria-hidden="true">
+        <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="34" width="32" height="10" rx="3" fill="#ff8787" stroke="#592028" stroke-width="2.5"/>
+          <path d="M38 24H49L56 33V44H38V24Z" fill="#ffc9c9" stroke="#592028" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M41 27H48L52.5 33H41V27Z" fill="#ffffff" stroke="#592028" stroke-width="2"/>
+          <path d="M34 34L14 16L10 20L27 34" fill="#e05a65" stroke="#592028" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M12 18V27" stroke="#592028" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M12 27C10.3 27 9 28.3 9 30C9 31.7 10.3 33 12 33C13.7 33 15 31.7 15 30" stroke="#592028" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="42" y="19" width="6" height="5" rx="2" fill="#ff6b6b" stroke="#592028" stroke-width="2"/>
+          <circle cx="17" cy="46" r="6" fill="#4a1c22" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="17" cy="46" r="2.2" fill="#ffc9c9"/>
+          <circle cx="47" cy="46" r="6" fill="#4a1c22" stroke="#ffffff" stroke-width="2"/>
+          <circle cx="47" cy="46" r="2.2" fill="#ffc9c9"/>
+        </svg>
+      </div>
     </div>
-</div>
+  </header>
 
-<!-- OP 1: INICIO DE TURNO (OCULTO POR DEFECTO) -->
-<div class="container" id="form-inicio-turno" style="display: none;">
-    <div class="header">
-        <button class="btn-back" onclick="volverAlMenu()">← Volver</button>
-        <h2>LISTA DE CHEQUEO PREOPERACIONAL – GRÚAS AUTOCARGA PRO</h2>
-        <p>Seguridad Primero: Inspección previa a la operación</p>
+  <main class="container">
+    <!-- BARRA DE PROGRESO -->
+    <div class="progress-sticky">
+      <div class="progress-top">
+        <span id="progressText">Progreso: 0 / 32 preguntas</span>
+        <div class="progress-stats">
+          <span class="stat-pill stat-ok" id="countOk">✓ 0 OK</span>
+          <span class="stat-pill stat-mal" id="countMal">✖ 0 MAL</span>
+        </div>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
     </div>
 
-    <!-- DATOS GENERALES -->
-    <div class="grid-2">
-        <div><label>Fecha: *</label><input type="date" id="init_fecha" required></div>
-        <div><label>Hora: *</label><input type="time" id="init_hora" required></div>
-        <div><label>Placa: *</label><input type="text" id="init_placa" placeholder="Ej: ABC-123" required></div>
-        <div><label>Kilometraje: *</label><input type="text" id="init_km" placeholder="Ej: 120,500" required></div>
-        <div><label>Operador: *</label><input type="text" id="init_operador" placeholder="Nombre completo" required></div>
-        <div><label>Ubicación: *</label><input type="text" id="init_ubicacion" placeholder="Ciudad / Sitio" required></div>
-    </div>
+    <!-- DATOS GENERALES DEL CONDUCTOR Y GRÚA -->
+    <section class="card">
+      <div class="card-header">
+        <div class="section-num">📋</div>
+        <h2 class="card-title">DATOS DEL OPERADOR Y UNIDAD</h2>
+      </div>
+      <div class="grid-inputs">
+        <div class="field-group">
+          <label for="driverName">Nombre del Conductor *</label>
+          <input type="text" id="driverName" class="field-input" placeholder="-" autocomplete="name" />
+        </div>
+        <div class="field-group">
+          <label for="dateTime">Fecha y Hora *</label>
+          <input type="datetime-local" id="dateTime" class="field-input" />
+        </div>
+        <div class="field-group">
+          <label for="plate">Placa de la Grúa *</label>
+          <input type="text" id="plate" class="field-input uppercase" placeholder="-" maxlength="10" />
+        </div>
+        <div class="field-group">
+          <label for="mileage">Kilometraje Actual *</label>
+          <input type="number" id="mileage" class="field-input" placeholder="Ej: 145230" inputmode="numeric" />
+        </div>
+      </div>
+    </section>
 
-    <script>
-        let initItemCounter = 0;
-        function crearItemInit(texto, numSeccion) {
-            initItemCounter++;
-            const id = 'init_item_' + initItemCounter;
-            document.write(`
-                <div class="chk-row" data-sec="${numSeccion}">
-                    <div class="chk-header">
-                        <span class="chk-text">${texto}</span>
-                        <div class="chk-options">
-                            <label><input type="radio" name="${id}" value="OK" checked onclick="toggleObs('${id}', false)"> ✓ OK</label>
-                            <label style="color:#c53030;"><input type="radio" name="${id}" value="MAL" onclick="toggleObs('${id}', true)"> ✖ MAL</label>
-                            <label><input type="radio" name="${id}" value="NA" onclick="toggleObs('${id}', false)"> N/A</label>
-                        </div>
-                    </div>
-                    <div class="obs-input" id="obs_box_${id}">
-                        <input type="text" placeholder="⚠ Describa la falla u observación aquí..." id="obs_txt_${id}">
-                    </div>
+    <!-- CONTENEDOR DINÁMICO DE LAS 8 SECCIONES -->
+    <div id="sectionsContainer"></div>
+  </main>
+
+  <!-- BARRA INFERIOR DE ACCIONES -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn-reset" id="btnReset" title="Limpiar formulario">Limpiar</button>
+      <button type="button" class="btn-download" id="btnGenerate">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        DESCARGAR IMAGEN DEL INVENTARIO
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE RESULTADO -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✅ Imagen Lista para Enviar</h3>
+        <button type="button" class="modal-close" id="closeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="previewImg" alt="Comprobante Inventario Autocarga Pro" />
+        <p class="modal-tip">La imagen se descargó en tu dispositivo. Si no se guardó automáticamente, mantén presionada la imagen y elige <strong>Guardar imagen</strong>.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-download" id="btnDownloadAgain">⬇ Volver a Descargar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ESTRUCTURA EXACTA DE LAS 8 SECCIONES SOLICITADAS
+    const SECTIONS = [
+      {
+        num: 1,
+        title: "INSPECCIÓN GENERAL DEL VEHÍCULO",
+        items: [
+          "Estado general de la carrocería y estructura.",
+          "No presenta daños visibles que afecten la operación.",
+          "Vidrios, espejos y parabrisas en buen estado.",
+          "Puertas y compartimientos cierran correctamente.",
+          "Sin fugas de aceite, combustible, refrigerante o líquidos.",
+          "Sin elementos sueltos con riesgo de desprendimiento."
+        ]
+      },
+      {
+        num: 2,
+        title: "NIVELES Y SISTEMAS MECÁNICOS",
+        items: [
+          "Nivel de aceite de motor.",
+          "Nivel de refrigerante.",
+          "Nivel de líquido de frenos / dirección (si aplica).",
+          "Estado visible de correas y mangueras."
+        ]
+      },
+      {
+        num: 3,
+        title: "LLANTAS Y RUEDAS",
+        items: [
+          "Presión de llantas dentro del rango recomendado.",
+          "Banda de rodamiento sin cortes, deformaciones o abultamientos.",
+          "Tuercas y elementos de fijación seguros.",
+          "Llanta de repuesto lista para uso (si aplica)."
+        ]
+      },
+      {
+        num: 4,
+        title: "SISTEMA ELÉCTRICO E ILUMINACIÓN",
+        items: [
+          "Luces delanteras, traseras, freno y reversa operativas.",
+          "Direccionales y Luces de emergencia.",
+          "Balizas / luces luminosas de advertencia.",
+          "Pito/bocina y tablero sin alertas o testigos activos."
+        ]
+      },
+      {
+        num: 5,
+        title: "EQUIPOS Y ELEMENTOS DE SEGURIDAD",
+        items: [
+          "Extintor vigente y con presión adecuada.",
+          "Botiquín, conos y banderolas completas.",
+          "Chaleco reflectivo, casco, guantes y linterna.",
+          "Herramientas básicas y equipo de carretera regulatorio."
+        ]
+      },
+      {
+        num: 6,
+        title: "EQUIPO ESPECÍFICO DE LA GRÚA",
+        items: [
+          "Cable, cadenas, eslingas, ganchos y grilletes OK.",
+          "Wincher, planchón, rampas y sistemas de arrastre operativos.",
+          "Pasadores, seguros, anclajes e hidráulico sin fugas."
+        ],
+        hasEquipmentBox: true
+      },
+      {
+        num: 7,
+        title: "PRUEBAS DE ENCENDIDO",
+        items: [
+          "Encendido normal sin ruidos anormales ni fugas.",
+          "Presión de aceite, temperatura, frenos y dirección",
+          "Temperatura del motor dentro de parámetros normales",
+          "No existen alarmas o testigos de falla que impidan la operación",
+          "No se observan fugas después del encendido."
+        ]
+      },
+      {
+        num: 8,
+        title: "CONDICIÓN DEL OPERADOR",
+        items: [
+          "Se encuentra en condiciones físicas y mentales adecuadas para operar.",
+          "Ha descansado adecuadamente.",
+          "No se encuentra bajo efectos de alcohol, drogas o medicamentos que afecten la capacidad de conducción.",
+          "Cuenta con licencia de conducción vigente y categoría correspondiente.",
+          "Porta los elementos de protección personal requeridos."
+        ]
+      }
+    ];
+
+    const answers = {};
+    const malDetails = {};
+    let totalItems = 0;
+    let lastGeneratedDataUrl = "";
+    let lastFilename = "Inventario_Autocarga_Pro.png";
+
+    function setCurrentDateTime() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      document.getElementById("dateTime").value = local.toISOString().slice(0, 16);
+    }
+
+    function renderSections() {
+      const container = document.getElementById("sectionsContainer");
+      container.innerHTML = "";
+      totalItems = 0;
+
+      SECTIONS.forEach((sec) => {
+        const card = document.createElement("section");
+        card.className = "card";
+
+        let itemsHtml = "";
+        sec.items.forEach((text, idx) => {
+          const itemId = `s${sec.num}_i${idx}`;
+          totalItems++;
+          itemsHtml += `
+            <div class="check-item" id="row_${itemId}">
+              <div class="check-row">
+                <div class="check-label">${text}</div>
+                <div class="toggle-group">
+                  <button type="button" class="btn-choice ok" id="ok_${itemId}" onclick="selectChoice('${itemId}', 'OK')">✓ OK</button>
+                  <button type="button" class="btn-choice mal" id="mal_${itemId}" onclick="selectChoice('${itemId}', 'MAL')">✖ MAL</button>
                 </div>
-            `);
-        }
-    </script>
+              </div>
+              <div class="mal-detail-box" id="detail_box_${itemId}">
+                <label class="mal-detail-label" for="detail_input_${itemId}">⚠️ Especifica qué está mal en este punto *</label>
+                <textarea
+                  id="detail_input_${itemId}"
+                  class="mal-detail-input"
+                  placeholder="Describe la falla o novedad encontrada..."
+                  oninput="updateMalDetail('${itemId}', this.value)"
+                ></textarea>
+              </div>
+            </div>
+          `;
+        });
 
-    <!-- 1. INSPECCIÓN GENERAL -->
-    <div class="section-title">1. INSPECCIÓN GENERAL DEL VEHÍCULO</div>
-    <script>
-        crearItemInit("Estado general de la carrocería y estructura.", 1);
-        crearItemInit("No presenta daños visibles que afecten la operación.", 1);
-        crearItemInit("Vidrios, espejos y parabrisas en buen estado.", 1);
-        crearItemInit("Puertas y compartimientos cierran correctamente.", 1);
-        crearItemInit("Sin fugas de aceite, combustible, refrigerante o líquidos.", 1);
-        crearItemInit("Sin elementos sueltos con riesgo de desprendimiento.", 1);
-    </script>
-
-    <!-- 2. NIVELES Y MECÁNICA -->
-    <div class="section-title">2. NIVELES Y SISTEMAS MECÁNICOS</div>
-    <script>
-        crearItemInit("Nivel de aceite de motor.", 2);
-        crearItemInit("Nivel de refrigerante.", 2);
-        crearItemInit("Nivel de líquido de frenos / dirección (si aplica).", 2);
-        crearItemInit("Nivel de combustible.", 2);
-        crearItemInit("Estado visible de correas y mangueras.", 2);
-    </script>
-
-    <!-- 3. LLANTAS -->
-    <div class="section-title">3. LLANTAS Y RUEDAS</div>
-    <script>
-        crearItemInit("Presión de llantas dentro del rango recomendado.", 3);
-        crearItemInit("Banda de rodamiento sin cortes, deformaciones o abultamientos.", 3);
-        crearItemInit("Tuercas y elementos de fijación seguros.", 3);
-        crearItemInit("Llanta de repuesto lista para uso (si aplica).", 3);
-    </script>
-
-    <!-- 4. SISTEMA ELÉCTRICO -->
-    <div class="section-title page-break">4. SISTEMA ELÉCTRICO E ILUMINACIÓN</div>
-    <script>
-        crearItemInit("Luces delanteras, traseras, freno y reversa operativas.", 4);
-        crearItemInit("Direccionales y Luces de emergencia.", 4);
-        crearItemInit("Balizas / luces luminosas de advertencia.", 4);
-        crearItemInit("Pito/bocina y tablero sin alertas o testigos activos.", 4);
-    </script>
-
-    <!-- 5. SEGURIDAD -->
-    <div class="section-title">5. EQUIPOS Y ELEMENTOS DE SEGURIDAD</div>
-    <script>
-        crearItemInit("Extintor vigente y con presión adecuada.", 5);
-        crearItemInit("Botiquín, conos y banderolas completas.", 5);
-        crearItemInit("Chaleco reflectivo, casco, guantes y linterna.", 5);
-        crearItemInit("Herramientas básicas y equipo de carretera regulatorio.", 5);
-    </script>
-
-    <!-- 6. GRÚA -->
-    <div class="section-title">6. EQUIPO ESPECÍFICO DE LA GRÚA</div>
-    <script>
-        crearItemInit("Cable, cadenas, eslingas, ganchos y grilletes OK.", 6);
-        crearItemInit("Wincher, planchón, rampas y sistemas de arrastre operativos.", 6);
-        crearItemInit("Pasadores, seguros, anclajes e hidráulico sin fugas.", 6);
-    </script>
-
-    <!-- 7. PRUEBAS DE ENCENDIDO -->
-    <div class="section-title">7. PRUEBAS DE ENCENDIDO</div>
-    <script>
-        crearItemInit("Encendido normal sin ruidos anormales ni fugas.", 7);
-        crearItemInit("Presión de aceite, temperatura, frenos y dirección OK.", 7);
-        crearItemInit("Temperatura del motor dentro de parámetros normales OK.", 7);
-        crearItemInit("No existen alarmas o testigos de falla que impidan la operación OK.", 7);
-        crearItemInit("No se observan fugas después del encendido OK.", 7);
-    </script>
-
-    <!-- 8. CONDICIÓN DEL OPERADOR -->
-    <div class="section-title">8. CONDICIÓN DEL OPERADOR</div>
-    <script>
-        crearItemInit("Se encuentra en condiciones físicas y mentales adecuadas para operar.", 8);
-        crearItemInit("Ha descansado adecuadamente.", 8);
-        crearItemInit("No se encuentra bajo efectos de alcohol, drogas o medicamentos que afecten la capacidad de conducción.", 8);
-        crearItemInit("Cuenta con licencia de conducción vigente y categoría correspondiente.", 8);
-        crearItemInit("Porta los elementos de protección personal requeridos.", 8);
-    </script>
-
-    <!-- 9. EVIDENCIA FOTOGRÁFICA Y REGISTRO -->
-    <div class="section-title page-break">9. EVIDENCIA FOTOGRÁFICA Y REGISTRO</div>
-    
-    <div style="margin-top: 15px; page-break-inside: avoid;">
-        <label>📷 Subir foto del Tacómetro / Tablero con la marca de agua: *</label>
-        <input type="file" id="init_foto_tacometro" accept="image/*" onchange="previsualizarImagen(this, 'img_preview_init_tacometro')" required>
-        <img id="img_preview_init_tacometro" class="img-preview" alt="Previsualización Tacómetro">
-    </div>
-
-    <div style="margin-top: 15px; page-break-inside: avoid;">
-        <label>¿Vehículo autorizado para operar?</label>
-        <select id="init_autorizado" style="font-weight: bold;">
-            <option value="SÍ">SÍ - AUTORIZADO</option>
-            <option value="NO">NO - NO AUTORIZADO</option>
-        </select>
-    </div>
-
-    <div class="danger-box">
-        <strong>⛔ CRITERIO DE NO OPERACIÓN:</strong> Si algún elemento crítico falla o está marcado en "✖ MAL", el vehículo NO debe operar y lo debe reportar de inmediato a la operación de Central.
-    </div>
-
-    <button id="btn-descargar-init" class="btn-submit" onclick="generarPDF('form-inicio-turno', 'Checklist_InicioTurno')">DESCARGAR CHECKLIST EN PDF</button>
-</div>
-
-
-<!-- OP 2: FIN DE TURNO (OCULTO POR DEFECTO) -->
-<div class="container" id="form-fin-turno" style="display: none;">
-    <div class="header">
-        <button class="btn-back" onclick="volverAlMenu()">← Volver</button>
-        <h2>LISTA DE CHEQUEO DE CIERRE DE JORNADA Y PARQUEO</h2>
-        <p>Vehículos de carga y grúas – AutoCarga Pro</p>
-    </div>
-
-    <!-- DATOS GENERALES DE CIERRE -->
-    <div class="grid-2">
-        <div><label>Fecha: *</label><input type="date" id="fin_fecha" required></div>
-        <div><label>Hora: *</label><input type="time" id="fin_hora" required></div>
-        <div><label>Conductor / Operador: *</label><input type="text" id="fin_conductor" placeholder="Nombre completo" required></div>
-        <div><label>Placa: *</label><input type="text" id="fin_placa" placeholder="Ej: ABC-123" required></div>
-        <div style="grid-column: span 2;"><label>Kilometraje final: *</label><input type="text" id="fin_km" placeholder="Ej: 120,850" required></div>
-    </div>
-
-    <script>
-        let finItemCounter = 0;
-        function crearItemFin(texto, numSeccion) {
-            finItemCounter++;
-            const id = 'fin_item_' + finItemCounter;
-            document.write(`
-                <div class="chk-row" data-sec="${numSeccion}">
-                    <div class="chk-header">
-                        <span class="chk-text">${texto}</span>
-                        <div class="chk-options">
-                            <label><input type="radio" name="${id}" value="OK" checked onclick="toggleObs('${id}', false)"> ✓ OK</label>
-                            <label style="color:#c53030;"><input type="radio" name="${id}" value="MAL" onclick="toggleObs('${id}', true)"> ✖ MAL</label>
-                            <label><input type="radio" name="${id}" value="NA" onclick="toggleObs('${id}', false)"> N/A</label>
-                        </div>
-                    </div>
-                    <div class="obs-input" id="obs_box_${id}">
-                        <input type="text" placeholder="⚠ Describa la observación aquí..." id="obs_txt_${id}">
-                    </div>
+        let equipmentHtml = "";
+        if (sec.hasEquipmentBox) {
+          equipmentHtml = `
+            <div class="equipment-box">
+              <div class="equipment-title">⛓️ Cantidad de accesorios y novedades</div>
+              <div class="qty-grid">
+                <div class="qty-item">
+                  <label for="qtyCorreas">Correas</label>
+                  <input type="number" id="qtyCorreas" min="0" value="0" inputmode="numeric" />
                 </div>
-            `);
+                <div class="qty-item">
+                  <label for="qtyEslingas">Eslingas</label>
+                  <input type="number" id="qtyEslingas" min="0" value="0" inputmode="numeric" />
+                </div>
+                <div class="qty-item">
+                  <label for="qtyGanchos">Ganchos</label>
+                  <input type="number" id="qtyGanchos" min="0" value="0" inputmode="numeric" />
+                </div>
+                <div class="qty-item">
+                  <label for="qtyCadenas">Cadenas</label>
+                  <input type="number" id="qtyCadenas" min="0" value="0" inputmode="numeric" />
+                </div>
+                <div class="qty-item">
+                  <label for="qtyPatines">Patines</label>
+                  <input type="number" id="qtyPatines" min="0" value="0" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="equipmentNotes">¿Alguno de ellos presenta alguna novedad? (Especifique)</label>
+                <textarea id="equipmentNotes" class="field-input" placeholder="Ej: Sin novedad / 1 eslinga con desgaste leve..."></textarea>
+              </div>
+            </div>
+          `;
         }
-    </script>
 
-    <!-- 1. FINALIZACIÓN DE LA OPERACIÓN -->
-    <div class="section-title">1. FINALIZACIÓN DE LA OPERACIÓN</div>
-    <script>
-        crearItemFin("Último servicio finalizado y reportado a la central.", 1);
-        crearItemFin("Se enviaron las fotografías y datos de los servicios realizados.", 1);
-        crearItemFin("No quedan servicios o novedades pendientes de informar.", 1);
-    </script>
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="section-num">${sec.num}</div>
+            <h2 class="card-title">${sec.title}</h2>
+            <div class="section-actions">
+              <button type="button" class="btn-all-ok" onclick="markSectionAllOk(${sec.num})">✓ Todo OK</button>
+            </div>
+          </div>
+          ${itemsHtml}
+          ${equipmentHtml}
+        `;
 
-    <!-- 2. INSPECCIÓN RÁPIDA DEL VEHÍCULO -->
-    <div class="section-title">2. INSPECCIÓN RÁPIDA DEL VEHÍCULO</div>
-    <script>
-        crearItemFin("No se observan fugas de aceite, combustible, refrigerante o hidráulico.", 2);
-        crearItemFin("Llantas en condición visual segura, sin daños evidentes.", 2);
-        crearItemFin("Luces y direccionales sin daños visibles.", 2);
-        crearItemFin("No se detectan ruidos o fallas anormales durante la jornada.", 2);
-        crearItemFin("Carrocería, plataforma o sistema de carga sin novedades visibles.", 2);
-        crearItemFin("Herramientas y equipos de seguridad completos y en su lugar.", 2);
-    </script>
+        container.appendChild(card);
+      });
 
-    <!-- 3. EQUIPO Y CARGA -->
-    <div class="section-title">3. EQUIPO Y CARGA</div>
-    <script>
-        crearItemFin("Plataforma/planchón, grúa o elementos móviles asegurados.", 3);
-        crearItemFin("Ganchos, cadenas, eslingas y herramientas correctamente guardados.", 3);
-        crearItemFin("No quedan objetos sueltos que puedan caer o desplazarse.", 3);
-    </script>
+      updateProgress();
+    }
 
-    <!-- 4. PARQUEO SEGURO -->
-    <div class="section-title page-break">4. PARQUEO SEGURO</div>
-    <script>
-        crearItemFin("Vehículo parqueado en lugar autorizado y seguro.", 4);
-        crearItemFin("Freno de estacionamiento aplicado.", 4);
-        crearItemFin("Motor apagado y llaves retiradas.", 4);
-        crearItemFin("Vehículo asegurado contra movimiento involuntario.", 4);
-        crearItemFin("No obstruye vías, accesos ni salidas de emergencia.", 4);
-        crearItemFin("Puertas y compartimientos cerrados.", 4);
-    </script>
+    window.selectChoice = function (itemId, value) {
+      answers[itemId] = value;
+      const row = document.getElementById(`row_${itemId}`);
+      const btnOk = document.getElementById(`ok_${itemId}`);
+      const btnMal = document.getElementById(`mal_${itemId}`);
+      const detailBox = document.getElementById(`detail_box_${itemId}`);
+      const detailInput = document.getElementById(`detail_input_${itemId}`);
 
-    <!-- 5. CIERRE DE JORNADA -->
-    <div class="section-title">5. CIERRE DE JORNADA</div>
-    <script>
-        crearItemFin("Se reportaron daños o novedades a la central.", 5);
-        crearItemFin("Se informó si requiere mantenimiento.", 5);
-        crearItemFin("Se dejó el vehículo en condiciones seguras para la siguiente jornada.", 5);
-    </script>
+      row.classList.remove("missing-highlight", "state-ok", "state-mal");
+      btnOk.classList.remove("active");
+      btnMal.classList.remove("active");
 
-    <!-- 6. EVIDENCIA FOTOGRÁFICA Y REGISTRO FINAL -->
-    <div class="section-title">6. EVIDENCIA FOTOGRÁFICA Y FIRMA</div>
-    <div class="grid-2" style="margin-top: 10px; page-break-inside: avoid;">
-        <div>
-            <label>📷 Foto Tacómetro / Odómetro Final con marca de agua: *</label>
-            <input type="file" id="fin_foto_tacometro" accept="image/*" onchange="previsualizarImagen(this, 'img_preview_fin_tacometro')" required>
-            <img id="img_preview_fin_tacometro" class="img-preview" alt="Tacómetro Final">
-        </div>
-        <div>
-            <label>📷 Foto Grúa en Parqueadero con marca de agua: *</label>
-            <input type="file" id="fin_foto_parqueadero" accept="image/*" onchange="previsualizarImagen(this, 'img_preview_fin_parqueadero')" required>
-            <img id="img_preview_fin_parqueadero" class="img-preview" alt="Grúa Parqueada">
-        </div>
-    </div>
+      if (value === "OK") {
+        row.classList.add("state-ok");
+        btnOk.classList.add("active");
+        detailBox.classList.remove("visible");
+      } else {
+        row.classList.add("state-mal");
+        btnMal.classList.add("active");
+        detailBox.classList.add("visible");
+        setTimeout(() => detailInput.focus(), 60);
+      }
 
-    <!-- ESTADO FINAL DEL VEHÍCULO -->
-    <div style="margin-top: 15px; page-break-inside: avoid;">
-        <label>Seleccione el estado final del vehículo:</label>
-        <select id="fin_estado_vehiculo" style="font-weight: bold; padding: 8px; font-size: 13px;">
-            <option value="OPERATIVO">🟢 OPERATIVO</option>
-            <option value="OPERATIVO CON NOVEDAD">🟡 OPERATIVO CON NOVEDAD REPORTADA</option>
-            <option value="NO OPERATIVO">🔴 NO OPERATIVO – REQUIERE REVISIÓN</option>
-        </select>
-    </div>
+      updateProgress();
+    };
 
-    <div style="margin-top: 10px; page-break-inside: avoid;">
-        <label>Novedad / Observaciones adicionales: *</label>
-        <textarea id="fin_novedad" rows="3" placeholder="Describa aquí cualquier novedad, falla o confirme 'Sin novedades'..." required></textarea>
-    </div>
+    window.updateMalDetail = function (itemId, text) {
+      malDetails[itemId] = text;
+      const row = document.getElementById(`row_${itemId}`);
+      if (text.trim()) {
+        row.classList.remove("missing-highlight");
+      }
+    };
 
-    <div style="margin-top: 10px; page-break-inside: avoid;">
-        <label>Nombre del conductor: *</label>
-        <input type="text" id="fin_firma_nombre" placeholder="Nombre completo del conductor responsable" required>
-    </div>
+    window.markSectionAllOk = function (secNum) {
+      const sec = SECTIONS.find((s) => s.num === secNum);
+      if (!sec) return;
+      sec.items.forEach((_, idx) => {
+        selectChoice(`s${sec.num}_i${idx}`, "OK");
+      });
+    };
 
-    <button id="btn-descargar-fin" class="btn-submit" onclick="generarPDF('form-fin-turno', 'Checklist_FinTurno')">DESCARGAR CHECKLIST DE CIERRE EN PDF</button>
-</div>
+    function updateProgress() {
+      const values = Object.values(answers);
+      const answeredCount = values.length;
+      const okCount = values.filter((v) => v === "OK").length;
+      const malCount = values.filter((v) => v === "MAL").length;
 
-<script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsLcfG1fenGQ_P9_Hzg106EpqyWVblwSyHWU8hd7UTpm7GF-jLdM44N95Nw7rHYy16/exec";
+      document.getElementById("progressText").textContent = `Progreso: ${answeredCount} / ${totalItems} preguntas`;
+      document.getElementById("countOk").textContent = `✓ ${okCount} OK`;
+      document.getElementById("countMal").textContent = `✖ ${malCount} MAL`;
 
-    function seleccionarTurno(tipo) {
-        document.getElementById('menu-inicio').style.display = 'none';
-        if (tipo === 'INICIO') {
-            document.getElementById('form-inicio-turno').style.display = 'block';
-            document.getElementById('form-fin-turno').style.display = 'none';
+      const pct = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function validateForm() {
+      const driverName = document.getElementById("driverName").value.trim();
+      const dateTime = document.getElementById("dateTime").value;
+      const plate = document.getElementById("plate").value.trim().toUpperCase();
+      const mileage = document.getElementById("mileage").value.trim();
+
+      if (!driverName) {
+        alert("Por favor ingresa el nombre del conductor.");
+        document.getElementById("driverName").focus();
+        return null;
+      }
+      if (!dateTime) {
+        alert("Por favor selecciona la fecha y hora.");
+        document.getElementById("dateTime").focus();
+        return null;
+      }
+      if (!plate) {
+        alert("Por favor ingresa la placa de la grúa.");
+        document.getElementById("plate").focus();
+        return null;
+      }
+      if (!mileage) {
+        alert("Por favor ingresa el kilometraje actual.");
+        document.getElementById("mileage").focus();
+        return null;
+      }
+
+      // Verificar que todos los puntos estén marcados y los MAL tengan explicación
+      for (const sec of SECTIONS) {
+        for (let idx = 0; idx < sec.items.length; idx++) {
+          const itemId = `s${sec.num}_i${idx}`;
+          const row = document.getElementById(`row_${itemId}`);
+
+          if (!answers[itemId]) {
+            row.classList.add("missing-highlight");
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            alert(`Falta responder un punto en la sección ${sec.num}: "${sec.items[idx]}"`);
+            return null;
+          }
+
+          if (answers[itemId] === "MAL") {
+            const note = (malDetails[itemId] || "").trim();
+            if (!note) {
+              row.classList.add("missing-highlight");
+              row.scrollIntoView({ behavior: "smooth", block: "center" });
+              const inputEl = document.getElementById(`detail_input_${itemId}`);
+              if (inputEl) inputEl.focus();
+              alert(`Marcaste MAL en: "${sec.items[idx]}". Por favor escribe qué está mal en el cuadro rojo.`);
+              return null;
+            }
+          }
+        }
+      }
+
+      return {
+        driverName,
+        dateTime,
+        plate,
+        mileage,
+        qtyCorreas: document.getElementById("qtyCorreas").value || "0",
+        qtyEslingas: document.getElementById("qtyEslingas").value || "0",
+        qtyGanchos: document.getElementById("qtyGanchos").value || "0",
+        qtyCadenas: document.getElementById("qtyCadenas").value || "0",
+        qtyPatines: document.getElementById("qtyPatines").value || "0",
+        equipmentNotes: document.getElementById("equipmentNotes").value.trim() || "Sin novedades reportadas."
+      };
+    }
+
+    // UTILIDAD PARA AJUSTAR TEXTO MULTILÍNEA EN CANVAS
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = currentLine ? currentLine + " " + words[i] : words[i];
+        const width = ctx.measureText(testLine).width;
+        if (width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = words[i];
         } else {
-            document.getElementById('form-fin-turno').style.display = 'block';
-            document.getElementById('form-inicio-turno').style.display = 'none';
+          currentLine = testLine;
         }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
     }
 
-    function volverAlMenu() {
-        document.getElementById('form-inicio-turno').style.display = 'none';
-        document.getElementById('form-fin-turno').style.display = 'none';
-        document.getElementById('menu-inicio').style.display = 'block';
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
     }
 
-    function toggleObs(id, mostrar) {
-        const box = document.getElementById('obs_box_' + id);
-        if (box) {
-            if (mostrar) {
-                box.style.display = 'block';
-            } else {
-                box.style.display = 'none';
-                const input = document.getElementById('obs_txt_' + id);
-                if (input) input.value = '';
-            }
-        }
-    }
+    // GENERACIÓN DE LA IMAGEN PNG DEL COMPROBANTE
+    function generateReportImage(data) {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
 
-    function previsualizarImagen(input, previewId) {
-        const preview = document.getElementById(previewId);
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-            }
-            reader.readAsDataURL(input.files[0]);
-            input.classList.remove('input-error');
-        } else {
-            preview.src = '';
-            preview.style.display = 'none';
-        }
-    }
+      const width = 1280;
+      const padding = 36;
+      const colGap = 24;
+      const colWidth = (width - padding * 2 - colGap) / 2;
 
-    // EXTRAE DATOS DE LAS SECCIONES DE CHEQUEO
-    function capturarDatosChecklist(contenedorId) {
-        const contenedor = document.getElementById(contenedorId);
-        const filas = contenedor.querySelectorAll('.chk-row');
-        const seccionesMap = {};
+      const leftSections = SECTIONS.slice(0, 4);
+      const rightSections = SECTIONS.slice(4, 8);
 
-        filas.forEach(fila => {
-            const numSec = fila.getAttribute('data-sec');
-            if (!seccionesMap['seccion' + numSec]) {
-                seccionesMap['seccion' + numSec] = [];
+      function measureColumnHeight(secList) {
+        let totalH = 0;
+        secList.forEach((sec) => {
+          let h = 52; // cabecera de sección
+          sec.items.forEach((itemText, idx) => {
+            const itemId = `s${sec.num}_i${idx}`;
+            ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
+            const lines = wrapText(ctx, itemText, colWidth - 118);
+            h += Math.max(38, lines.length * 22 + 16);
+
+            if (answers[itemId] === "MAL" && (malDetails[itemId] || "").trim()) {
+              ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+              const noteLines = wrapText(ctx, `↳ Novedad: ${malDetails[itemId].trim()}`, colWidth - 44);
+              h += noteLines.length * 20 + 16;
             }
-            const textoItem = fila.querySelector('.chk-text').innerText.trim();
-            const radioSel = fila.querySelector('input[type="radio"]:checked');
-            const estado = radioSel ? radioSel.value : 'OK';
-            
-            // Obtener texto si está marcado como MAL
-            let detalle = textoItem;
-            const obsInput = fila.querySelector('.obs-input input');
-            if (obsInput && obsInput.value.trim() !== '') {
-                detalle += ' (' + obsInput.value.trim() + ')';
+          });
+          if (sec.hasEquipmentBox) {
+            ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+            const noteLines = wrapText(ctx, `Novedades: ${data.equipmentNotes}`, colWidth - 40);
+            h += 88 + noteLines.length * 21;
+          }
+          totalH += h + 18;
+        });
+        return totalH;
+      }
+
+      const leftH = measureColumnHeight(leftSections);
+      const rightH = measureColumnHeight(rightSections);
+      const headerHeight = 250;
+      const footerHeight = 76;
+      const totalHeight = headerHeight + Math.max(leftH, rightH) + footerHeight;
+
+      canvas.width = width;
+      canvas.height = totalHeight;
+
+      // Fondo general rojo pastel suave
+      ctx.fillStyle = "#fff5f5";
+      ctx.fillRect(0, 0, width, totalHeight);
+
+      // Cabecera superior
+      const grad = ctx.createLinearGradient(0, 0, width, 150);
+      grad.addColorStop(0, "#ffd6da");
+      grad.addColorStop(1, "#ffa4ae");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, 136);
+
+      ctx.fillStyle = "#4a1c22";
+      ctx.font = "800 38px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("AUTOCARGA PRO", padding, 62);
+
+      ctx.fillStyle = "#6b3038";
+      ctx.font = "700 21px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("INVENTARIO PREOPERACIONAL DIARIO DE GRÚA", padding, 98);
+
+      // Resumen OK / MAL en cabecera derecha
+      const values = Object.values(answers);
+      const okCount = values.filter((v) => v === "OK").length;
+      const malCount = values.filter((v) => v === "MAL").length;
+
+      roundRect(ctx, width - padding - 310, 34, 145, 66, 16, "#e6f7ee", "#8ad3ae");
+      ctx.fillStyle = "#1b6b43";
+      ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`✓ ${okCount} OK`, width - padding - 285, 76);
+
+      roundRect(ctx, width - padding - 150, 34, 150, 66, 16, "#ffe5e8", "#f28b96");
+      ctx.fillStyle = "#a61e2b";
+      ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`✖ ${malCount} MAL`, width - padding - 132, 76);
+
+      // Tarjeta de datos del conductor
+      const formattedDate = data.dateTime.replace("T", " ");
+      roundRect(ctx, padding, 152, width - padding * 2, 76, 16, "#ffffff", "#f8d4d7");
+
+      const metaCols = [
+        { label: "CONDUCTOR", val: data.driverName },
+        { label: "FECHA Y HORA", val: formattedDate },
+        { label: "PLACA GRÚA", val: data.plate },
+        { label: "KILOMETRAJE", val: `${Number(data.mileage).toLocaleString("es-CO")} km` }
+      ];
+      const metaStep = (width - padding * 2 - 40) / 4;
+      metaCols.forEach((m, i) => {
+        const mx = padding + 22 + i * metaStep;
+        ctx.fillStyle = "#7d585e";
+        ctx.font = "700 13px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(m.label, mx, 180);
+
+        ctx.fillStyle = "#3d2428";
+        ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(m.val.slice(0, 24), mx, 208);
+      });
+
+      // Función para dibujar cada columna
+      function drawColumn(secList, startX) {
+        let curY = headerHeight;
+
+        secList.forEach((sec) => {
+          let boxH = 52;
+          sec.items.forEach((itemText, idx) => {
+            const itemId = `s${sec.num}_i${idx}`;
+            ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
+            const lines = wrapText(ctx, itemText, colWidth - 118);
+            boxH += Math.max(38, lines.length * 22 + 16);
+
+            if (answers[itemId] === "MAL" && (malDetails[itemId] || "").trim()) {
+              ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+              const noteLines = wrapText(ctx, `↳ Novedad: ${malDetails[itemId].trim()}`, colWidth - 44);
+              boxH += noteLines.length * 20 + 16;
+            }
+          });
+          if (sec.hasEquipmentBox) {
+            ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+            const noteLines = wrapText(ctx, `Novedades: ${data.equipmentNotes}`, colWidth - 40);
+            boxH += 88 + noteLines.length * 21;
+          }
+
+          // Contenedor de tarjeta
+          ctx.lineWidth = 2;
+          roundRect(ctx, startX, curY, colWidth, boxH, 18, "#ffffff", "#f8d4d7");
+
+          // Cabecera de sección
+          roundRect(ctx, startX + 12, curY + 10, 32, 32, 9, "#ffe3e3", "#ffa8a8");
+          ctx.fillStyle = "#c94450";
+          ctx.font = "800 17px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(String(sec.num), startX + 22, curY + 32);
+
+          ctx.fillStyle = "#4f1f26";
+          ctx.font = "800 17px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(sec.title, startX + 54, curY + 32);
+
+          let itemY = curY + 54;
+
+          sec.items.forEach((itemText, idx) => {
+            const itemId = `s${sec.num}_i${idx}`;
+            const status = answers[itemId];
+            const isMal = status === "MAL";
+            const detailText = (malDetails[itemId] || "").trim();
+
+            ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
+            const lines = wrapText(ctx, itemText, colWidth - 118);
+            const baseRowH = Math.max(38, lines.length * 22 + 16);
+
+            let noteLines = [];
+            let noteExtraH = 0;
+            if (isMal && detailText) {
+              ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+              noteLines = wrapText(ctx, `↳ Novedad: ${detailText}`, colWidth - 44);
+              noteExtraH = noteLines.length * 20 + 14;
             }
 
-            seccionesMap['seccion' + numSec].push({
-                item: detalle,
-                estado: estado
+            const totalRowH = baseRowH + noteExtraH;
+
+            // Fondo sutil por fila
+            roundRect(
+              ctx,
+              startX + 12,
+              itemY,
+              colWidth - 24,
+              totalRowH - 6,
+              10,
+              isMal ? "#fff2f3" : "#f7fcf9",
+              isMal ? "#f5a3ac" : "#cdecd9"
+            );
+
+            ctx.fillStyle = "#3d2428";
+            ctx.font = "600 17px 'Plus Jakarta Sans', sans-serif";
+            lines.forEach((ln, lIdx) => {
+              ctx.fillText(ln, startX + 22, itemY + 23 + lIdx * 22);
             });
-        });
 
-        return seccionesMap;
-    }
+            // Etiqueta OK / MAL
+            const badgeW = 76;
+            const badgeX = startX + colWidth - badgeW - 20;
+            const badgeY = itemY + 5;
+            roundRect(
+              ctx,
+              badgeX,
+              badgeY,
+              badgeW,
+              28,
+              8,
+              isMal ? "#ffe5e8" : "#e6f7ee",
+              isMal ? "#f28b96" : "#8ad3ae"
+            );
+            ctx.fillStyle = isMal ? "#a61e2b" : "#1b6b43";
+            ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(isMal ? "✖ MAL" : "✓ OK", badgeX + 14, badgeY + 19);
 
-    // ENVÍA LOS DATOS A GOOGLE SHEETS
-    function enviarAGoogleSheets(contenedorId) {
-        const esInicio = contenedorId === 'form-inicio-turno';
-        const secciones = capturarDatosChecklist(contenedorId);
-
-        let payload = {};
-
-        if (esInicio) {
-            payload = {
-                placa: document.getElementById('init_placa').value.toUpperCase().trim(),
-                kilometraje: document.getElementById('init_km').value.trim(),
-                conductor: document.getElementById('init_operador').value.trim(),
-                ...secciones
-            };
-        } else {
-            payload = {
-                placa: document.getElementById('fin_placa').value.toUpperCase().trim(),
-                kilometraje: document.getElementById('fin_km').value.trim(),
-                conductor: document.getElementById('fin_conductor').value.trim(),
-                ...secciones
-            };
-        }
-
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        }).catch(err => console.error("Error al enviar a Google Sheets:", err));
-    }
-
-    function generarPDF(contenedorId, prefijoNombre) {
-        const esInicio = contenedorId === 'form-inicio-turno';
-        
-        const campos = esInicio ? [
-            { id: 'init_fecha', nombre: 'Fecha' },
-            { id: 'init_hora', nombre: 'Hora' },
-            { id: 'init_placa', nombre: 'Placa' },
-            { id: 'init_km', nombre: 'Kilometraje' },
-            { id: 'init_operador', nombre: 'Operador' },
-            { id: 'init_ubicacion', nombre: 'Ubicación' },
-            { id: 'init_foto_tacometro', nombre: 'Foto del Tacómetro' }
-        ] : [
-            { id: 'fin_fecha', nombre: 'Fecha' },
-            { id: 'fin_hora', nombre: 'Hora' },
-            { id: 'fin_conductor', nombre: 'Conductor' },
-            { id: 'fin_placa', nombre: 'Placa' },
-            { id: 'fin_km', nombre: 'Kilometraje Final' },
-            { id: 'fin_foto_tacometro', nombre: 'Foto Tacómetro Final' },
-            { id: 'fin_foto_parqueadero', nombre: 'Foto Grúa en Parqueadero' },
-            { id: 'fin_novedad', nombre: 'Novedad / Observaciones adicionales' },
-            { id: 'fin_firma_nombre', nombre: 'Nombre y firma del conductor' }
-        ];
-
-        let hayErrores = false;
-        let primerCampoVacio = null;
-        let mensajesFaltantes = [];
-
-        campos.forEach(campo => {
-            const input = document.getElementById(campo.id);
-            let estaVacio = false;
-            
-            if (input) {
-                if (input.type === 'file') {
-                    estaVacio = !input.files || input.files.length === 0;
-                } else {
-                    estaVacio = !input.value.trim();
-                }
-
-                if (estaVacio) {
-                    input.classList.add('input-error');
-                    hayErrores = true;
-                    mensajesFaltantes.push(campo.nombre);
-                    if (!primerCampoVacio) primerCampoVacio = input;
-                } else {
-                    input.classList.remove('input-error');
-                }
+            // Dibujar cuadro de novedad si está en MAL
+            if (isMal && noteLines.length > 0) {
+              const noteBoxY = itemY + baseRowH - 4;
+              const noteBoxH = noteLines.length * 20 + 10;
+              roundRect(
+                ctx,
+                startX + 20,
+                noteBoxY,
+                colWidth - 40,
+                noteBoxH,
+                8,
+                "#ffe3e6",
+                "#f28b96"
+              );
+              ctx.fillStyle = "#961824";
+              ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+              noteLines.forEach((nLn, nIdx) => {
+                ctx.fillText(nLn, startX + 28, noteBoxY + 19 + nIdx * 20);
+              });
             }
+
+            itemY += totalRowH;
+          });
+
+          // Bloque de cantidades en sección 6
+          if (sec.hasEquipmentBox) {
+            ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+            const noteLines = wrapText(ctx, `Novedades: ${data.equipmentNotes}`, colWidth - 40);
+            const eqH = 74 + noteLines.length * 21;
+            roundRect(ctx, startX + 12, itemY + 4, colWidth - 24, eqH, 12, "#fff0f0", "#ffc9c9");
+
+            ctx.fillStyle = "#592028";
+            ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+            const countsLine = `Correas: ${data.qtyCorreas}   |   Eslingas: ${data.qtyEslingas}   |   Ganchos: ${data.qtyGanchos}   |   Cadenas: ${data.qtyCadenas}   |   Patines: ${data.qtyPatines}`;
+            ctx.fillText(countsLine, startX + 22, itemY + 30);
+
+            ctx.fillStyle = "#6b3038";
+            ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+            noteLines.forEach((nl, nIdx) => {
+              ctx.fillText(nl, startX + 22, itemY + 58 + nIdx * 21);
+            });
+          }
+
+          curY += boxH + 18;
         });
+      }
 
-        if (hayErrores) {
-            alert('⚠️ No se puede generar el PDF. Debe completar los siguientes campos requeridos:\n\n• ' + mensajesFaltantes.join('\n• '));
-            if (primerCampoVacio) {
-                primerCampoVacio.focus();
-                primerCampoVacio.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            return;
-        }
+      drawColumn(leftSections, padding);
+      drawColumn(rightSections, padding + colWidth + colGap);
 
-        // ENVIAR AUTOMÁTICAMENTE A EXCEL (GOOGLE SHEETS)
-        enviarAGoogleSheets(contenedorId);
+      // Pie de imagen
+      ctx.fillStyle = "#7d585e";
+      ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(
+        `AUTOCARGA PRO • Reporte generado digitalmente • Unidad ${data.plate}`,
+        padding,
+        totalHeight - 28
+      );
 
-        const elemento = document.getElementById(contenedorId);
-        const btnDescargar = esInicio ? document.getElementById('btn-descargar-init') : document.getElementById('btn-descargar-fin');
-        const btnBack = elemento.querySelector('.btn-back');
-        
-        if (btnDescargar) btnDescargar.style.display = 'none';
-        if (btnBack) btnBack.style.display = 'none';
-
-        const fileInputs = elemento.querySelectorAll('input[type="file"]');
-        fileInputs.forEach(i => i.style.display = 'none');
-
-        const placaId = esInicio ? 'init_placa' : 'fin_placa';
-        const fechaId = esInicio ? 'init_fecha' : 'fin_fecha';
-        
-        const placa = document.getElementById(placaId).value.toUpperCase().trim();
-        const fecha = document.getElementById(fechaId).value;
-        
-        const opciones = {
-            margin:       [8, 8, 8, 8],
-            filename:     `${prefijoNombre}_${placa}_${fecha}.pdf`,
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak:    { mode: ['css', 'legacy'] }
-        };
-
-        html2pdf().set(opciones).from(elemento).save().then(() => {
-            if (btnDescargar) btnDescargar.style.display = 'block';
-            if (btnBack) btnBack.style.display = 'block';
-            fileInputs.forEach(i => i.style.display = 'block');
-        }).catch(err => {
-            console.error(err);
-            if (btnDescargar) btnDescargar.style.display = 'block';
-            if (btnBack) btnBack.style.display = 'block';
-            fileInputs.forEach(i => i.style.display = 'block');
-        });
+      return canvas.toDataURL("image/png");
     }
-</script>
 
+    function triggerDownload(dataUrl, filename) {
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", () => {
+      const data = validateForm();
+      if (!data) return;
+
+      const dataUrl = generateReportImage(data);
+      const safeDate = data.dateTime.slice(0, 10);
+      const filename = `Inventario_${data.plate}_${safeDate}_AUTOCARGA_PRO.png`;
+
+      lastGeneratedDataUrl = dataUrl;
+      lastFilename = filename;
+
+      triggerDownload(dataUrl, filename);
+
+      document.getElementById("previewImg").src = dataUrl;
+      document.getElementById("resultModal").classList.add("open");
+    });
+
+    document.getElementById("btnDownloadAgain").addEventListener("click", () => {
+      if (lastGeneratedDataUrl) {
+        triggerDownload(lastGeneratedDataUrl, lastFilename);
+      }
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => {
+      document.getElementById("resultModal").classList.remove("open");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("¿Seguro que deseas borrar todos los datos marcados?")) return;
+      Object.keys(answers).forEach((k) => delete answers[k]);
+      Object.keys(malDetails).forEach((k) => delete malDetails[k]);
+      document.getElementById("driverName").value = "";
+      document.getElementById("plate").value = "";
+      document.getElementById("mileage").value = "";
+      setCurrentDateTime();
+      renderSections();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // INICIALIZACIÓN
+    setCurrentDateTime();
+    renderSections();
+  </script>
 </body>
 </html>
